@@ -11,6 +11,10 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { AppShell } from "../components/shell";
+import { Toaster } from "../components/ui/sonner";
+import { AuthProvider, useAuth } from "../lib/auth";
+import { SettingsProvider, STORAGE_KEY } from "../lib/settings";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -81,21 +85,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Shadow — shadowing reels with word-by-word lyrics" },
+      { name: "description", content: "Practise speaking English, Uzbek, Russian, Arabic and Korean by shadowing short reels with lyrics that light up as they are spoken." },
+      { name: "author", content: "Shadow" },
+      { property: "og:title", content: "Shadow — shadowing reels with word-by-word lyrics" },
+      { property: "og:description", content: "Practise speaking five languages by shadowing short reels with lyrics that light up as they are spoken." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -104,11 +113,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+const BOOT = `try{var s=JSON.parse(localStorage.getItem(${JSON.stringify(STORAGE_KEY)})||"{}"),d=document.documentElement;if(s.theme==="light")d.classList.remove("dark");if(s.uiLang){d.lang=s.uiLang;d.dir=s.uiLang==="ar"?"rtl":"ltr"}if(s.highlight)d.style.setProperty("--hl","var(--hl-"+s.highlight+")")}catch(e){}`;
+
+function WithSettings({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  return <SettingsProvider userId={user?.id ?? null}>{children}</SettingsProvider>;
+}
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
+        {/* Applies the saved theme and language before the first paint, so there is no flash. */}
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       </head>
       <body>
         {children}
@@ -124,7 +142,14 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthProvider>
+        <WithSettings>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+          <Toaster position="top-center" />
+        </WithSettings>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
