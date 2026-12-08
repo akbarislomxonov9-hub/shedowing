@@ -351,7 +351,7 @@ function Composer({ userId }: { userId: string }) {
         video_path: videoPath,
         poster_path: hasPoster ? posterPath : null,
         orientation: poster && poster.height > poster.width ? "portrait" : "landscape",
-        lines: lines as unknown as Json,
+        lines: lines as unknown as NonNullable<Json>,
         full_text: lines.map((l) => l.t).join(" "),
       });
       if (insertError) throw insertError;
