@@ -1,6 +1,4 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { fallback, zodValidator } from "@tanstack/zod-adapter";
-import { z } from "zod";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Bookmark, MessageCircle, Send, Trash2, Volume2, VolumeX, X } from "lucide-react";
 import { toast } from "sonner";
@@ -14,7 +12,7 @@ import { EmptyState, LoadError, useAskSignIn } from "@/components/bits";
 import { KaraokeLine, translationFor, usePlayer } from "@/components/player";
 
 export const Route = createFileRoute("/reels")({
-  validateSearch: zodValidator(z.object({ reel: fallback(z.string().optional(), undefined) })),
+  validateSearch: (s: Record<string, unknown>): { reel?: string } => (typeof s["reel"] === "string" ? { reel: s["reel"] } : {}),
   head: () => ({
     meta: [
       { title: "Reels — Shadow" },

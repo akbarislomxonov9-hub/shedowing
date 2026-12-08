@@ -41,6 +41,7 @@ const en = {
   or: "or", checkEmail: "Check your email to confirm your account, then sign in.", resetSent: "We sent you a link to set a new password.",
   enterEmailFirst: "Enter your email first.", newPassword: "New password", setPassword: "Set password", passwordUpdated: "Password updated",
   loadError: "Couldn't load this. Check your connection and try again.", loading: "Loading…",
+  autoDetect: "Auto-detect",
 };
 
 export type Key = keyof typeof en;
@@ -87,6 +88,7 @@ const uz: Dict = {
   or: "yoki", checkEmail: "Hisobni tasdiqlash uchun emailingizni tekshiring, soʻng kiring.", resetSent: "Yangi parol oʻrnatish havolasini yubordik.",
   enterEmailFirst: "Avval emailingizni kiriting.", newPassword: "Yangi parol", setPassword: "Parolni oʻrnatish", passwordUpdated: "Parol yangilandi",
   loadError: "Yuklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring.", loading: "Yuklanmoqda…",
+  autoDetect: "Avto aniqlash",
 };
 
 const ru: Dict = {
@@ -130,6 +132,7 @@ const ru: Dict = {
   or: "или", checkEmail: "Проверьте почту, подтвердите аккаунт и войдите.", resetSent: "Мы отправили ссылку для нового пароля.",
   enterEmailFirst: "Сначала введите email.", newPassword: "Новый пароль", setPassword: "Сохранить пароль", passwordUpdated: "Пароль обновлён",
   loadError: "Не удалось загрузить. Проверьте соединение и попробуйте снова.", loading: "Загрузка…",
+  autoDetect: "Автоопределение",
 };
 
 const ar: Dict = {
@@ -173,6 +176,7 @@ const ar: Dict = {
   or: "أو", checkEmail: "تحقق من بريدك لتأكيد الحساب ثم سجّل الدخول.", resetSent: "أرسلنا لك رابطاً لتعيين كلمة مرور جديدة.",
   enterEmailFirst: "أدخل بريدك أولاً.", newPassword: "كلمة مرور جديدة", setPassword: "تعيين كلمة المرور", passwordUpdated: "تم تحديث كلمة المرور",
   loadError: "تعذّر التحميل. تحقق من الاتصال وحاول مجدداً.", loading: "جارٍ التحميل…",
+  autoDetect: "اكتشاف تلقائي",
 };
 
 const ko: Dict = {
@@ -216,6 +220,7 @@ const ko: Dict = {
   or: "또는", checkEmail: "이메일에서 계정을 확인한 뒤 로그인해 주세요.", resetSent: "새 비밀번호를 설정할 링크를 보냈어요.",
   enterEmailFirst: "먼저 이메일을 입력해 주세요.", newPassword: "새 비밀번호", setPassword: "비밀번호 설정", passwordUpdated: "비밀번호를 바꿨어요",
   loadError: "불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.", loading: "불러오는 중…",
+  autoDetect: "자동 감지",
 };
 
 const DICTS: Record<Lang, Dict> = { en, uz, ru, ar, ko };

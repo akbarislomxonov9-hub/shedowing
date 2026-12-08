@@ -378,3 +378,50 @@
 @utility progress-fill {
   background: linear-gradient(90deg, oklch(0.66 0.27 325), var(--primary));
 }
+
+/* Thin slider line with a round thumb; --fill is how far along the value is */
+@utility range-line {
+  appearance: none;
+  height: 3px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--foreground) var(--fill, 50%), var(--soft-strong) var(--fill, 50%));
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--foreground);
+    border: none;
+  }
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--foreground);
+    border: none;
+  }
+}
+
+/* Select box on the Create screen */
+@utility field-select {
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 2rem 0 0.875rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  &:where([dir="rtl"] *) {
+    padding: 0 0.875rem 0 2rem;
+  }
+  & option {
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+}

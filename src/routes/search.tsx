@@ -1,6 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { fallback, zodValidator } from "@tanstack/zod-adapter";
-import { z } from "zod";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useReels } from "@/lib/data";
@@ -9,15 +7,22 @@ import { useT } from "@/lib/settings";
 import { SearchIcon } from "@/components/shell";
 import { EmptyState, FilterChips, LoadError, ReelGrid, type Filters } from "@/components/bits";
 
-const searchSchema = z.object({
-  q: fallback(z.string().optional(), undefined),
-  lang: fallback(z.string().optional(), undefined),
-  level: fallback(z.string().optional(), undefined),
-  len: fallback(z.number().optional(), undefined),
-});
+type FindSearch = { q?: string; lang?: string; level?: string; len?: number };
+function readSearch(s: Record<string, unknown>): FindSearch {
+  const q = s["q"];
+  const lang = s["lang"];
+  const level = s["level"];
+  const len = Number(s["len"]);
+  return {
+    ...(typeof q === "string" && q ? { q } : {}),
+    ...(typeof lang === "string" ? { lang } : {}),
+    ...(typeof level === "string" ? { level } : {}),
+    ...(Number.isFinite(len) && len > 0 ? { len } : {}),
+  };
+}
 
 export const Route = createFileRoute("/search")({
-  validateSearch: zodValidator(searchSchema),
+  validateSearch: readSearch,
   head: () => ({
     meta: [
       { title: "Search reels — Shadow" },

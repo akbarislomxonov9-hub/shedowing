@@ -1,6 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { fallback, zodValidator } from "@tanstack/zod-adapter";
-import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play, Repeat2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,15 +10,22 @@ import { Avatar, HeartIcon } from "@/components/shell";
 import { EmptyState, FilterChips, LoadError, useAskSignIn, type Filters } from "@/components/bits";
 import { ScrollLyrics, translationFor, usePlayer } from "@/components/player";
 
-const searchSchema = z.object({
-  lang: fallback(z.string().optional(), undefined),
-  level: fallback(z.string().optional(), undefined),
-  len: fallback(z.number().optional(), undefined),
-  reel: fallback(z.string().optional(), undefined),
-});
+type HomeSearch = { lang?: string; level?: string; len?: number; reel?: string };
+function readSearch(s: Record<string, unknown>): HomeSearch {
+  const lang = s["lang"];
+  const level = s["level"];
+  const len = Number(s["len"]);
+  const reel = s["reel"];
+  return {
+    ...(typeof lang === "string" ? { lang } : {}),
+    ...(typeof level === "string" ? { level } : {}),
+    ...(Number.isFinite(len) && len > 0 ? { len } : {}),
+    ...(typeof reel === "string" ? { reel } : {}),
+  };
+}
 
 export const Route = createFileRoute("/")({
-  validateSearch: zodValidator(searchSchema),
+  validateSearch: readSearch,
   head: () => ({
     meta: [
       { title: "Shadow — shadowing reels with word-by-word lyrics" },

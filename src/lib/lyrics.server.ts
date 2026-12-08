@@ -1,15 +1,24 @@
 import { streamResponse, transcribeAudio } from "@lovable.dev/ai-gateway";
 import { LANGS, LANG_NAMES, type Lang, type TimedWord } from "./lyrics";
 
-/** Speech to text with a start and end time for every word. Only this model returns word timings. */
+/**
+ * Speech to text with a start and end time for every word. Only this model returns word timings,
+ * and it does so when asked with `timestamp_granularities`, a field the gateway accepts but the
+ * SDK's request type for this model does not list yet; hence the widened payload type.
+ */
+type TimedRequest = Parameters<typeof transcribeAudio<"google/gemini-3.5-transcribe">>[0] & {
+  timestamp_granularities: ["word"];
+};
+
 export async function transcribeChunk(file: Blob, language?: Lang): Promise<TimedWord[]> {
-  const result = await transcribeAudio({
+  const payload: TimedRequest = {
     model: "google/gemini-3.5-transcribe",
     file,
     response_format: "json",
     timestamp_granularities: ["word"],
     ...(language ? { language } : {}),
-  });
+  };
+  const result = await transcribeAudio(payload);
   if (typeof result === "string") return [];
   const words = (result as { words?: unknown }).words;
   if (!Array.isArray(words)) return [];
