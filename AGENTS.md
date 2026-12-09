@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Lyrics transcription cuts audio into short pieces (`TARGET` in `src/lib/audio.ts`) sent in parallel from the browser, one server call per piece. Why: the first lines appear within seconds and each call stays under the server's size and time limits.
+- Word timings come only from the transcription model named in `src/lib/lyrics.server.ts`, requested with `timestamp_granularities`. Why: other models return segments only, which breaks karaoke.

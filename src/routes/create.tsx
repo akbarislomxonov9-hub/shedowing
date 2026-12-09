@@ -170,11 +170,16 @@ function Composer({ userId }: { userId: string }) {
           const form = new FormData();
           form.append("file", chunk.blob, "piece.wav");
           if (lang) form.append("language", lang);
-          let res: Awaited<ReturnType<typeof transcribe>>;
-          try {
-            res = await transcribe({ data: form });
-          } catch {
-            res = { words: [], error: "failed" };
+          let res: Awaited<ReturnType<typeof transcribe>> = { words: [], error: "failed" };
+          // A piece that hits a busy moment is retried instead of failing the whole video.
+          for (let attempt = 0; attempt < 3 && !stale(); attempt++) {
+            try {
+              res = await transcribe({ data: form });
+            } catch {
+              res = { words: [], error: "failed" };
+            }
+            if (res.error !== "busy" && res.error !== "failed") break;
+            await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
           }
           if (stale()) return;
           if (res.error) {
@@ -187,7 +192,7 @@ function Composer({ userId }: { userId: string }) {
           setLines(buildLines(results.flatMap((r) => r ?? [])));
         }
       };
-      await Promise.all([worker(), worker(), worker()]);
+      await Promise.all(Array.from({ length: 6 }, worker));
       if (stale()) return;
       if (problem) return fail(LYRICS_ERROR[problem]);
 
@@ -265,8 +270,8 @@ function Composer({ userId }: { userId: string }) {
     [fail, language, makeLyrics],
   );
 
-  const loadLink = async () => {
-    const raw = link.trim();
+  const loadLink = async (value = link) => {
+    const raw = value.trim();
     if (!raw) return;
     let url: URL;
     try {
@@ -416,6 +421,14 @@ function Composer({ userId }: { userId: string }) {
                   dir="ltr"
                   value={link}
                   onChange={(e) => setLink(e.target.value)}
+                  onPaste={(e) => {
+                    // A pasted link starts loading at once, no extra button press.
+                    const pasted = e.clipboardData.getData("text").trim();
+                    if (!/^https?:\/\/\S+$/i.test(pasted) || busy) return;
+                    e.preventDefault();
+                    setLink(pasted);
+                    void loadLink(pasted);
+                  }}
                   placeholder={t("linkPlaceholder")}
                   aria-label={t("pasteLink")}
                   className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-hidden placeholder:text-muted-foreground"

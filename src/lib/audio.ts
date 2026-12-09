@@ -3,8 +3,8 @@
 export type AudioChunk = { blob: Blob; offset: number };
 
 const RATE = 16_000;
-const TARGET = 50; // seconds per piece
-const SEARCH = 8; // look this far back from the target for a quiet moment to cut at
+const TARGET = 24; // seconds per piece: short pieces come back quickly, so the first lyrics show within seconds
+const SEARCH = 6; // look this far back from the target for a quiet moment to cut at
 
 export async function extractChunks(file: Blob): Promise<{ chunks: AudioChunk[]; duration: number }> {
   const Ctor: typeof AudioContext =
