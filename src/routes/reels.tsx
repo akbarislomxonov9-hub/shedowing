@@ -142,8 +142,8 @@ function ReelSlide({
   const segments = reel.lines.length <= 12 ? reel.lines : [];
 
   return (
-    <div className="flex h-full max-h-[min(784px,calc(100%-1.5rem))] items-end gap-3 sm:gap-6">
-      <div className="relative aspect-[9/16] h-full overflow-hidden rounded-[28px] bg-scrim text-on-media shadow-2xl">
+    <div className="relative flex h-full max-h-[min(784px,calc(100%-1.5rem))] w-full items-end justify-center md:gap-6">
+      <div className="relative h-full w-full min-w-0 overflow-hidden rounded-[28px] bg-scrim text-on-media shadow-2xl md:aspect-[9/16] md:w-auto">
         {reel.posterUrl && (
           <img
             src={reel.posterUrl}
@@ -239,7 +239,7 @@ function ReelSlide({
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-5 pb-2 text-xs font-bold">
+      <div className="flex flex-col items-center gap-3 text-xs font-bold max-md:absolute max-md:end-3 max-md:top-20 max-md:text-on-media max-md:[&_span.grid]:h-11 max-md:[&_span.grid]:w-11 max-md:[&_span.grid]:bg-media-glass max-md:[&_span.grid]:backdrop-blur-md md:gap-5 md:pb-2">
         <ActionButton label={formatCount(reel.like_count)} name={t("like")} pressed={liked} onClick={() => like(!liked)}>
           <span className={popped ? "animate-pop" : undefined} onAnimationEnd={() => setPopped(false)}>
             <HeartIcon filled={liked} />
