@@ -4,20 +4,18 @@ import { ChevronLeft, ChevronRight, Pause, Play, Repeat2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import { useActions, useMine, useReel, useReels, useStats, useWeek, type Reel } from "@/lib/data";
-import { formatCount, formatTime, isLang, isLevel, type Bucket } from "@/lib/lyrics";
+import { formatCount, formatTime, isLevel, type Bucket } from "@/lib/lyrics";
 import { SPEEDS, useSettings } from "@/lib/settings";
 import { Avatar, HeartIcon } from "@/components/shell";
 import { EmptyState, FilterChips, LoadError, useAskSignIn, type Filters } from "@/components/bits";
 import { ScrollLyrics, translationFor, usePlayer } from "@/components/player";
 
-type HomeSearch = { lang?: string; level?: string; len?: number; reel?: string };
+type HomeSearch = { level?: string; len?: number; reel?: string };
 function readSearch(s: Record<string, unknown>): HomeSearch {
-  const lang = s["lang"];
   const level = s["level"];
   const len = Number(s["len"]);
   const reel = s["reel"];
   return {
-    ...(typeof lang === "string" ? { lang } : {}),
     ...(typeof level === "string" ? { level } : {}),
     ...(Number.isFinite(len) && len > 0 ? { len } : {}),
     ...(typeof reel === "string" ? { reel } : {}),
@@ -28,16 +26,16 @@ export const Route = createFileRoute("/")({
   validateSearch: readSearch,
   head: () => ({
     meta: [
-      { title: "Shadow — shadowing reels with word-by-word lyrics" },
+      { title: "Shadow — English shadowing with word-by-word lyrics" },
       {
         name: "description",
         content:
-          "Pick a language, a level and a length, press play and repeat after the speaker while every spoken word lights up.",
+          "Pick a level and a length, press play and repeat after real English speakers while every spoken word lights up.",
       },
-      { property: "og:title", content: "Shadow — shadowing reels with word-by-word lyrics" },
+      { property: "og:title", content: "Shadow — English shadowing with word-by-word lyrics" },
       {
         property: "og:description",
-        content: "Shadow short reels in English, Uzbek, Russian, Arabic and Korean with karaoke-style lyrics.",
+        content: "Shadow real English videos with karaoke-style lyrics under the video.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -55,11 +53,10 @@ function Home() {
   const navigate = Route.useNavigate();
   const { t } = useSettings();
   const filters: Filters = {
-    lang: isLang(search.lang) ? search.lang : undefined,
     level: isLevel(search.level) ? search.level : undefined,
     len: toBucket(search.len),
   };
-  const list = useReels({ lang: filters.lang, level: filters.level, bucket: filters.len });
+  const list = useReels({ level: filters.level, bucket: filters.len });
   const pinned = useReel(search.reel);
   const reels = useMemo(() => {
     const first = pinned.data?.[0];
@@ -68,7 +65,7 @@ function Home() {
   }, [pinned.data, list.data]);
 
   const [index, setIndex] = useState(0);
-  useEffect(() => setIndex(0), [filters.lang, filters.level, filters.len, search.reel]);
+  useEffect(() => setIndex(0), [filters.level, filters.len, search.reel]);
   const current = reels[Math.min(index, Math.max(0, reels.length - 1))] ?? null;
   const loading = list.isPending || (!!search.reel && pinned.isPending);
 
@@ -76,7 +73,6 @@ function Home() {
     void navigate({
       to: ".",
       search: {
-        ...(next.lang ? { lang: next.lang } : {}),
         ...(next.level ? { level: next.level } : {}),
         ...(next.len ? { len: next.len } : {}),
       },
@@ -114,9 +110,6 @@ function Home() {
                 <button type="button" onClick={() => setFilters({})} className="chip press">
                   {t("clearFilters")}
                 </button>
-                <Link to="/create" className="btn-primary press h-8 px-4 text-xs">
-                  {t("createReel")}
-                </Link>
               </EmptyState>
             </div>
           )}
@@ -186,7 +179,7 @@ function ReelCard({
           </Link>
           <span className="media-glass grid h-8 place-items-center rounded-full px-3 text-xs font-bold">
             <span>
-              <span className="uppercase">{reel.language}</span> · {reel.level === "Beginner" ? t("beginner") : reel.level}
+              {reel.level === "Beginner" ? t("beginner") : reel.level}
             </span>
           </span>
           {position && (

@@ -2,20 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useReels } from "@/lib/data";
-import { isLang, isLevel } from "@/lib/lyrics";
+import { isLevel } from "@/lib/lyrics";
 import { useT } from "@/lib/settings";
 import { SearchIcon } from "@/components/shell";
 import { EmptyState, FilterChips, LoadError, ReelGrid, type Filters } from "@/components/bits";
 
-type FindSearch = { q?: string; lang?: string; level?: string; len?: number };
+type FindSearch = { q?: string; level?: string; len?: number };
 function readSearch(s: Record<string, unknown>): FindSearch {
   const q = s["q"];
-  const lang = s["lang"];
   const level = s["level"];
   const len = Number(s["len"]);
   return {
     ...(typeof q === "string" && q ? { q } : {}),
-    ...(typeof lang === "string" ? { lang } : {}),
     ...(typeof level === "string" ? { level } : {}),
     ...(Number.isFinite(len) && len > 0 ? { len } : {}),
   };
@@ -26,9 +24,9 @@ export const Route = createFileRoute("/search")({
   head: () => ({
     meta: [
       { title: "Search reels — Shadow" },
-      { name: "description", content: "Find shadowing reels by words, author, language, level and length." },
+      { name: "description", content: "Find shadowing reels by words, level and length." },
       { property: "og:title", content: "Search reels — Shadow" },
-      { property: "og:description", content: "Find shadowing reels by words, author, language, level and length." },
+      { property: "og:description", content: "Find shadowing reels by words, level and length." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -41,7 +39,6 @@ function SearchPage() {
   const navigate = Route.useNavigate();
   const t = useT();
   const filters: Filters = {
-    lang: isLang(search.lang) ? search.lang : undefined,
     level: isLevel(search.level) ? search.level : undefined,
     len: search.len === 1 || search.len === 5 || search.len === 20 ? search.len : undefined,
   };
@@ -54,7 +51,6 @@ function SearchPage() {
       to: ".",
       search: {
         ...(nextQ.trim() ? { q: nextQ.trim() } : {}),
-        ...(next.lang ? { lang: next.lang } : {}),
         ...(next.level ? { level: next.level } : {}),
         ...(next.len ? { len: next.len } : {}),
       },
@@ -69,7 +65,7 @@ function SearchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
 
-  const results = useReels({ q, lang: filters.lang, level: filters.level, bucket: filters.len });
+  const results = useReels({ q, level: filters.level, bucket: filters.len });
 
   return (
     <div className="mx-auto flex max-w-[880px] flex-col gap-5 px-4 py-6 md:px-8">

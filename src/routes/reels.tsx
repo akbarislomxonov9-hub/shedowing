@@ -18,7 +18,7 @@ export const Route = createFileRoute("/reels")({
       { title: "Reels — Shadow" },
       { name: "description", content: "Scroll short speaking reels with lyrics that light up word by word, then use one to practise." },
       { property: "og:title", content: "Reels — Shadow" },
-      { property: "og:description", content: "Short speaking reels with karaoke-style lyrics in five languages." },
+      { property: "og:description", content: "Short speaking reels with karaoke-style lyrics for English shadowing." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -72,11 +72,7 @@ function ReelsPage() {
   if (list.isError) return <LoadError onRetry={() => void list.refetch()} />;
   if (reels.length === 0) {
     return (
-      <EmptyState title={t("noReels")}>
-        <Link to="/create" className="btn-primary press h-9 px-5 text-sm">
-          {t("createReel")}
-        </Link>
-      </EmptyState>
+      <EmptyState title={t("noReels")} />
     );
   }
 

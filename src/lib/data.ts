@@ -30,7 +30,6 @@ export type Reel = {
 };
 
 export type ReelFilters = {
-  lang?: Lang | undefined;
   level?: Level | undefined;
   bucket?: Bucket | undefined;
   q?: string | undefined;
@@ -132,7 +131,7 @@ async function toReels(rows: ReelRow[]): Promise<Reel[]> {
 
 export async function fetchReels(f: ReelFilters = {}): Promise<Reel[]> {
   let q = supabase.from("reels").select(REEL_COLS).order("created_at", { ascending: false }).limit(60);
-  if (f.lang) q = q.eq("language", f.lang);
+  q = q.eq("language", "en"); // the site is for English shadowing only
   if (f.level) q = q.eq("level", f.level);
   if (f.bucket) q = q.eq("bucket", f.bucket);
   if (f.authorId) q = q.eq("author_id", f.authorId);
@@ -151,7 +150,7 @@ export async function fetchReels(f: ReelFilters = {}): Promise<Reel[]> {
     const ids = (people ?? []).map((p) => p.id);
     if (ids.length > 0) {
       let q2 = supabase.from("reels").select(REEL_COLS).in("author_id", ids).order("created_at", { ascending: false }).limit(60);
-      if (f.lang) q2 = q2.eq("language", f.lang);
+      q2 = q2.eq("language", "en");
       if (f.level) q2 = q2.eq("level", f.level);
       if (f.bucket) q2 = q2.eq("bucket", f.bucket);
       const { data: more } = await q2;

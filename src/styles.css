@@ -142,6 +142,9 @@
   --bloom-1: oklch(0.7 0.25 325 / 28%);
   --bloom-2: oklch(0.78 0.13 210 / 30%);
   --bloom-3: oklch(0.68 0.22 20 / 22%);
+  --bloom-4: oklch(0.8 0.15 150 / 22%);
+  --sheen: linear-gradient(135deg, oklch(1 0 0 / 55%) 0%, oklch(1 0 0 / 10%) 38%, oklch(1 0 0 / 0%) 62%, oklch(1 0 0 / 30%) 100%);
+  --edge: inset 0 1px 0 0 oklch(1 0 0 / 90%), inset 0 -1px 0 0 oklch(1 0 0 / 35%), inset 1px 0 0 0 oklch(1 0 0 / 30%);
   --shadow-glass: 0 24px 60px -30px oklch(0.2 0.05 285 / 35%);
   --shadow-glow: 0 10px 30px -10px oklch(0.655 0.225 19.5 / 55%);
 }
@@ -188,6 +191,9 @@
   --bloom-1: oklch(0.55 0.27 322 / 26%);
   --bloom-2: oklch(0.7 0.13 210 / 20%);
   --bloom-3: oklch(0.55 0.22 25 / 22%);
+  --bloom-4: oklch(0.62 0.17 165 / 16%);
+  --sheen: linear-gradient(135deg, oklch(1 0 0 / 13%) 0%, oklch(1 0 0 / 2%) 38%, oklch(1 0 0 / 0%) 62%, oklch(1 0 0 / 7%) 100%);
+  --edge: inset 0 1px 0 0 oklch(1 0 0 / 30%), inset 0 -1px 0 0 oklch(1 0 0 / 9%), inset 1px 0 0 0 oklch(1 0 0 / 7%);
   --shadow-glass: 0 30px 80px -40px oklch(0 0 0 / 80%);
 }
 
@@ -221,11 +227,23 @@
 }
 
 /* Frosted panel */
+/* Liquid glass: see-through body, a diagonal sheen and a bright rim of light along the edges */
 @utility glass {
-  background: var(--glass);
+  background: var(--sheen), var(--glass);
   border: 1px solid var(--line);
-  backdrop-filter: blur(24px);
-  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--edge), var(--shadow-glass);
+}
+
+/* The glass marker that slides between sections of the menu */
+@utility lens {
+  background: var(--sheen), var(--glass-strong);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: var(--edge), 0 8px 24px -12px oklch(0 0 0 / 45%);
+  transition:
+    transform 520ms cubic-bezier(0.3, 1.35, 0.5, 1),
+    inset-inline-start 520ms cubic-bezier(0.3, 1.35, 0.5, 1);
 }
 
 /* Frosted panel that sits on video; stays the same in light and dark */
@@ -264,22 +282,28 @@
   font-weight: 600;
   color: var(--chip);
   border: 1px solid var(--line);
-  background: var(--soft);
+  background: var(--sheen), var(--soft);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: var(--edge);
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   white-space: nowrap;
   &[aria-pressed="true"],
+  &[aria-selected="true"],
   &[data-on="true"] {
-    background: var(--primary);
-    border-color: var(--primary);
+    background: var(--sheen), color-mix(in oklab, var(--primary) 82%, transparent);
+    border-color: color-mix(in oklab, var(--primary) 70%, white);
     color: var(--primary-foreground);
-    box-shadow: var(--shadow-glow);
+    box-shadow: var(--edge), var(--shadow-glow);
   }
 }
 
 @utility btn-primary {
-  background: var(--primary);
+  background: var(--sheen), color-mix(in oklab, var(--primary) 84%, transparent);
+  border: 1px solid color-mix(in oklab, var(--primary) 70%, white);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: var(--edge);
   color: var(--primary-foreground);
   border-radius: 999px;
   font-weight: 700;
@@ -288,7 +312,7 @@
   justify-content: center;
   gap: 0.5rem;
   &:hover:not(:disabled) {
-    box-shadow: var(--shadow-glow);
+    box-shadow: var(--edge), var(--shadow-glow);
   }
 }
 
@@ -333,13 +357,53 @@
     transform: translateY(0);
   }
 }
+/* Background lights wander across the page; each one takes its own path */
 @keyframes drift {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
+  25% {
+    transform: translate3d(22vw, 12vh, 0) scale(1.25);
+  }
   50% {
-    transform: translate3d(24px, -18px, 0) scale(1.06);
+    transform: translate3d(8vw, 30vh, 0) scale(0.9);
+  }
+  75% {
+    transform: translate3d(-14vw, 10vh, 0) scale(1.15);
+  }
+}
+@keyframes drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  33% {
+    transform: translate3d(-26vw, -18vh, 0) scale(0.85);
+  }
+  66% {
+    transform: translate3d(-8vw, 16vh, 0) scale(1.3);
+  }
+}
+@keyframes drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(30vw, -26vh, 0) scale(1.35);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }
 @keyframes shimmer {
@@ -357,7 +421,20 @@
   animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @utility animate-drift {
-  animation: drift 18s ease-in-out infinite;
+  animation: drift 22s ease-in-out infinite;
+  will-change: transform;
+}
+@utility animate-drift-b {
+  animation: drift-b 26s ease-in-out infinite;
+  will-change: transform;
+}
+@utility animate-drift-c {
+  animation: drift-c 19s ease-in-out infinite;
+  will-change: transform;
+}
+/* A page settles into place when you move between sections */
+@utility animate-page {
+  animation: page-in 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @utility skeleton {
   border-radius: 1rem;
@@ -368,6 +445,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-drift,
+  .animate-drift-b,
+  .animate-drift-c,
+  .animate-page,
   .animate-rise,
   .animate-pop,
   .skeleton {

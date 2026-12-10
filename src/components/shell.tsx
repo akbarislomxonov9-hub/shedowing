@@ -37,13 +37,6 @@ export const HeartIcon = ({ className, filled }: IconProps & { filled?: boolean 
     <path d="M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z" />
   </svg>
 );
-export const CreateIcon = ({ className }: IconProps) => (
-  <svg viewBox="0 0 24 24" strokeWidth={1.7} className={cn(base, className)} aria-hidden="true">
-    <rect x="3" y="3" width="18" height="18" rx="5" />
-    <path d="M12 8v8M8 12h8" />
-  </svg>
-);
-
 export function Avatar({
   url,
   name,
@@ -69,12 +62,11 @@ export function Avatar({
   );
 }
 
-const NAV: { to: "/" | "/reels" | "/search" | "/notifications" | "/create" | "/profile"; key: Key }[] = [
+const NAV: { to: "/" | "/reels" | "/search" | "/notifications" | "/profile"; key: Key }[] = [
   { to: "/", key: "home" },
   { to: "/reels", key: "reels" },
   { to: "/search", key: "search" },
   { to: "/notifications", key: "notifications" },
-  { to: "/create", key: "create" },
   { to: "/profile", key: "profile" },
 ];
 
@@ -83,7 +75,6 @@ function NavIcon({ to, unread }: { to: string; unread: boolean }) {
   if (to === "/") return <HomeIcon />;
   if (to === "/reels") return <ReelsIcon />;
   if (to === "/search") return <SearchIcon />;
-  if (to === "/create") return <CreateIcon />;
   if (to === "/notifications") {
     return (
       <span className="relative">
@@ -107,28 +98,36 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: notices } = useNotifications();
   const unread = !!user && settings.notifications && (notices ?? []).some((n) => !n.read);
   const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+  // Where the glass marker rests; a person's public page belongs to no section, so the marker hides there.
+  const at = NAV.findIndex((item) => isActive(item.to));
 
   return (
     <div className="relative flex min-h-screen bg-background text-foreground">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="animate-drift absolute -top-40 start-80 h-[520px] w-[520px] rounded-full blur-[120px]" style={{ background: "var(--bloom-1)" }} />
-        <div className="animate-drift absolute end-20 top-80 h-[480px] w-[480px] rounded-full blur-[120px]" style={{ background: "var(--bloom-2)", animationDelay: "-6s" }} />
-        <div className="animate-drift absolute bottom-0 start-[560px] h-[300px] w-[400px] rounded-full blur-[120px]" style={{ background: "var(--bloom-3)", animationDelay: "-11s" }} />
+        <div className="animate-drift absolute -start-20 -top-40 h-[560px] w-[560px] rounded-full blur-[110px]" style={{ background: "var(--bloom-1)" }} />
+        <div className="animate-drift-b absolute -end-24 top-1/3 h-[520px] w-[520px] rounded-full blur-[110px]" style={{ background: "var(--bloom-2)" }} />
+        <div className="animate-drift-c absolute -bottom-32 start-1/4 h-[420px] w-[480px] rounded-full blur-[110px]" style={{ background: "var(--bloom-3)" }} />
+        <div className="animate-drift absolute bottom-10 end-1/4 h-[340px] w-[340px] rounded-full blur-[100px]" style={{ background: "var(--bloom-4)", animationDelay: "-11s", animationDuration: "30s" }} />
       </div>
 
-      <aside className="sticky top-0 z-20 hidden h-screen w-[232px] shrink-0 flex-col border-e border-line px-3 py-7 md:flex">
-        <Link to="/" className="mb-9 flex items-center gap-2 px-3">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary font-extrabold text-primary-foreground">S</span>
+      <aside className="glass sticky top-3 z-20 m-3 hidden h-[calc(100vh-1.5rem)] w-[224px] shrink-0 flex-col rounded-[30px] px-3 py-6 md:flex">
+        <Link to="/" className="press mb-8 flex items-center gap-2 px-3">
+          <span className="btn-primary grid h-8 w-8 place-items-center rounded-xl font-extrabold">S</span>
           <span className="text-xl font-extrabold tracking-tight">Shadow</span>
         </Link>
-        <nav className="flex flex-col gap-0" aria-label="Main">
+        <nav className="relative flex flex-col" aria-label="Main">
+          <span
+            aria-hidden="true"
+            className="lens absolute inset-x-0 top-0 h-12 rounded-[16px]"
+            style={{ transform: `translateY(${Math.max(0, at) * 48}px)`, opacity: at < 0 ? 0 : 1 }}
+          />
           {NAV.map((item) => (
             <Link
               key={item.to}
               to={item.to}
               data-active={isActive(item.to)}
               aria-current={isActive(item.to) ? "page" : undefined}
-              className="press flex h-12 items-center gap-3.5 rounded-[14px] px-3.5 text-sm font-medium text-chip hover:bg-soft data-[active=true]:bg-soft-strong data-[active=true]:font-bold data-[active=true]:text-foreground"
+              className="press relative flex h-12 items-center gap-3.5 rounded-[16px] px-3.5 text-sm font-medium text-chip hover:text-foreground data-[active=true]:font-bold data-[active=true]:text-foreground"
             >
               <NavIcon to={item.to} unread={unread} />
               {t(item.key)}
@@ -140,23 +139,32 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="relative z-10 min-w-0 flex-1 pb-20 md:pb-0">{children}</main>
+      <main className="relative z-10 min-w-0 flex-1 pb-24 md:pb-0">
+        <div key={pathname} className="animate-page">
+          {children}
+        </div>
+      </main>
 
-      <nav
-        aria-label="Main"
-        className="glass fixed inset-x-3 bottom-3 z-30 flex h-14 items-center justify-around rounded-full md:hidden"
-      >
-        {NAV.map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            aria-label={t(item.key)}
-            data-active={isActive(item.to)}
-            className="press grid h-10 w-10 place-items-center rounded-full text-chip data-[active=true]:bg-soft-strong data-[active=true]:text-foreground"
-          >
-            <NavIcon to={item.to} unread={unread} />
-          </Link>
-        ))}
+      <nav aria-label="Main" className="glass fixed inset-x-3 bottom-3 z-30 h-16 rounded-full p-1.5 md:hidden">
+        <div className="relative grid h-full grid-cols-5">
+          <span
+            aria-hidden="true"
+            className="lens absolute inset-y-0 w-1/5 rounded-full"
+            style={{ insetInlineStart: `${Math.max(0, at) * 20}%`, opacity: at < 0 ? 0 : 1 }}
+          />
+          {NAV.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-label={t(item.key)}
+              aria-current={isActive(item.to) ? "page" : undefined}
+              data-active={isActive(item.to)}
+              className="press relative grid place-items-center rounded-full text-chip data-[active=true]:text-foreground"
+            >
+              <NavIcon to={item.to} unread={unread} />
+            </Link>
+          ))}
+        </div>
       </nav>
     </div>
   );

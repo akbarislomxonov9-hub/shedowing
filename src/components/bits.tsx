@@ -1,61 +1,117 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { useCallback, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { BUCKETS, LANGS, LEVELS, type Bucket, type Lang, type Level } from "@/lib/lyrics";
+import { BUCKETS, LEVELS, type Bucket, type Level } from "@/lib/lyrics";
 import { useT } from "@/lib/settings";
 import type { Reel } from "@/lib/data";
 import type { Key } from "@/lib/i18n";
 
-export type Filters = { lang?: Lang | undefined; level?: Level | undefined; len?: Bucket | undefined };
+export type Filters = { level?: Level | undefined; len?: Bucket | undefined };
 
-/** Language, level and length chips. Tapping the chosen chip again clears it. */
+/**
+ * Level and length filters in one glass bar. Wide screens show every choice as a chip;
+ * phones get two compact menus so the bar stays one line. Choosing the chosen one again clears it.
+ */
 export function FilterChips({ value, onChange }: { value: Filters; onChange: (next: Filters) => void }) {
   const t = useT();
+  const levelName = (l: Level) => (l === "Beginner" ? t("beginner") : l);
+  const setLevel = (l: Level) => onChange({ ...value, level: value.level === l ? undefined : l });
+  const setLen = (b: Bucket) => onChange({ ...value, len: value.len === b ? undefined : b });
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div role="group" aria-label={t("language")} className="contents">
-        {LANGS.map((l) => (
-          <button
-            key={l}
-            type="button"
-            aria-pressed={value.lang === l}
-            onClick={() => onChange({ ...value, lang: value.lang === l ? undefined : l })}
-            className="chip press uppercase"
-          >
-            {l}
-          </button>
-        ))}
+    <>
+      <div className="glass hidden w-fit max-w-full flex-wrap items-center gap-1.5 rounded-[26px] p-2 md:flex">
+        <div role="group" aria-label={t("level")} className="contents">
+          {LEVELS.map((l) => (
+            <button key={l} type="button" aria-pressed={value.level === l} onClick={() => setLevel(l)} className="chip press">
+              {levelName(l)}
+            </button>
+          ))}
+        </div>
+        <span className="mx-1.5 h-5 w-px bg-line" aria-hidden="true" />
+        <div role="group" aria-label={t("length")} className="contents">
+          {BUCKETS.map((b) => (
+            <button key={b} type="button" aria-pressed={value.len === b} onClick={() => setLen(b)} className="chip press">
+              {t("min", { n: b })}
+            </button>
+          ))}
+        </div>
       </div>
-      <span className="mx-2 h-5 w-px bg-line" aria-hidden="true" />
-      <div role="group" aria-label={t("level")} className="contents">
-        {LEVELS.map((l) => (
-          <button
-            key={l}
-            type="button"
-            aria-pressed={value.level === l}
-            onClick={() => onChange({ ...value, level: value.level === l ? undefined : l })}
-            className="chip press"
-          >
-            {l === "Beginner" ? t("beginner") : l}
-          </button>
-        ))}
+
+      <div className="glass grid grid-cols-2 gap-1.5 rounded-full p-1.5 md:hidden">
+        <FilterMenu label={t("level")} chosen={value.level ? levelName(value.level) : null} columns="grid-cols-3">
+          {(close) =>
+            LEVELS.map((l) => (
+              <button
+                key={l}
+                type="button"
+                role="option"
+                aria-selected={value.level === l}
+                onClick={() => {
+                  setLevel(l);
+                  close();
+                }}
+                className="chip press h-10 justify-center"
+              >
+                {levelName(l)}
+              </button>
+            ))
+          }
+        </FilterMenu>
+        <FilterMenu label={t("length")} chosen={value.len ? t("min", { n: value.len }) : null} columns="grid-cols-3">
+          {(close) =>
+            BUCKETS.map((b) => (
+              <button
+                key={b}
+                type="button"
+                role="option"
+                aria-selected={value.len === b}
+                onClick={() => {
+                  setLen(b);
+                  close();
+                }}
+                className="chip press h-10 justify-center"
+              >
+                {t("min", { n: b })}
+              </button>
+            ))
+          }
+        </FilterMenu>
       </div>
-      <span className="mx-2 h-5 w-px bg-line" aria-hidden="true" />
-      <div role="group" aria-label={t("length")} className="contents">
-        {BUCKETS.map((b) => (
-          <button
-            key={b}
-            type="button"
-            aria-pressed={value.len === b}
-            onClick={() => onChange({ ...value, len: value.len === b ? undefined : b })}
-            className="chip press"
-          >
-            {t("min", { n: b })}
-          </button>
-        ))}
-      </div>
-    </div>
+    </>
+  );
+}
+
+function FilterMenu({
+  label,
+  chosen,
+  columns,
+  children,
+}: {
+  label: string;
+  chosen: string | null;
+  columns: string;
+  children: (close: () => void) => ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button type="button" data-on={chosen !== null} className="chip press h-10 min-w-0 justify-between px-4 text-[13px]">
+          <span className="truncate">
+            {chosen === null ? label : <><span className="font-medium opacity-75">{label}: </span>{chosen}</>}
+          </span>
+          <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform duration-300", open && "rotate-180")} />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent sideOffset={10} className="w-[min(20rem,calc(100vw-1.5rem))] rounded-[24px] border-line bg-popover/70 p-2 shadow-2xl backdrop-blur-2xl">
+        <div role="listbox" aria-label={label} className={cn("grid gap-1.5", columns)}>
+          {children(() => setOpen(false))}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -133,9 +189,7 @@ export function ReelGrid({
               />
             )}
             <span className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-scrim to-transparent" />
-            <span className="absolute bottom-2 start-2 text-[11px] font-bold uppercase text-on-media">
-              {reel.language} · <span className="normal-case">{t("min", { n: reel.bucket })}</span>
-            </span>
+            <span className="absolute bottom-2 start-2 text-[11px] font-bold text-on-media">{t("min", { n: reel.bucket })}</span>
             <span className="absolute end-2 top-2 rounded-full bg-scrim px-2 py-0.5 text-[10px] font-bold text-on-media backdrop-blur">
               {reel.level === "Beginner" ? t("beginner") : reel.level}
             </span>

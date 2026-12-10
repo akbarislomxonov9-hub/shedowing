@@ -54,9 +54,11 @@ function Mine({ profile }: { profile: Profile }) {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const tab: Tab = search.tab ?? "mine";
   const stats = useStats(profile.id);
-  const mine = useReels({ authorId: profile.id }, tab === "mine");
+  const mine = useReels({ authorId: profile.id });
+  // Visitors can no longer publish, so "My reels" shows only for people who already have some.
+  const hasMine = (mine.data?.length ?? 0) > 0;
+  const tab: Tab = search.tab ?? (hasMine || mine.isPending ? "mine" : "liked");
   const liked = useMarkedReels("liked", tab === "liked");
   const saved = useMarkedReels("saved", tab === "saved");
   const shown = tab === "mine" ? mine : tab === "liked" ? liked : saved;
@@ -74,7 +76,7 @@ function Mine({ profile }: { profile: Profile }) {
   };
 
   const TABS: { id: Tab; label: string }[] = [
-    { id: "mine", label: t("myReels") },
+    ...(hasMine ? [{ id: "mine" as const, label: t("myReels") }] : []),
     { id: "liked", label: t("liked") },
     { id: "saved", label: t("savedTab") },
   ];

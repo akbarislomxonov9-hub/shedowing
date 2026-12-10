@@ -1,5 +1,7 @@
 # Roadmap
-- [x] Sign-in with email and password only (Google and Lovable removed)
-- [x] Accounts open at once, without an email confirmation link
-- [x] Sign-in page and automatic lyrics checked in the running app (creating a new account by hand not tried)
-- [ ] Match the transparent design picture — waiting for the owner to upload it
+- [ ] English only: no practice-language filter, only English reels shown
+- [ ] Remove the Create section everywhere
+- [ ] Clearly moving animated background
+- [ ] Replace the specially made slideshow reels with real English-speaking videos, lyrics under the video
+- [ ] Own look, not like YouTube or Instagram: liquid-glass buttons and panels, sliding glass marker between sections, soft page change
+- [ ] Phones: one compact glass filter panel instead of three chip rows; check every page on small screens
