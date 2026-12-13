@@ -104,10 +104,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative flex min-h-screen bg-background text-foreground">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="animate-drift absolute -start-20 -top-40 h-[560px] w-[560px] rounded-full blur-[110px]" style={{ background: "var(--bloom-1)" }} />
-        <div className="animate-drift-b absolute -end-24 top-1/3 h-[520px] w-[520px] rounded-full blur-[110px]" style={{ background: "var(--bloom-2)" }} />
-        <div className="animate-drift-c absolute -bottom-32 start-1/4 h-[420px] w-[480px] rounded-full blur-[110px]" style={{ background: "var(--bloom-3)" }} />
-        <div className="animate-drift absolute bottom-10 end-1/4 h-[340px] w-[340px] rounded-full blur-[100px]" style={{ background: "var(--bloom-4)", animationDelay: "-11s", animationDuration: "30s" }} />
+        <div className="animate-drift absolute -start-64 -top-80 h-[900px] w-[900px] rounded-full" style={{ background: "radial-gradient(closest-side, var(--bloom-1), transparent)" }} />
+        <div className="animate-drift-b absolute -end-64 top-1/4 h-[860px] w-[860px] rounded-full" style={{ background: "radial-gradient(closest-side, var(--bloom-2), transparent)" }} />
+        <div className="animate-drift-c absolute -bottom-72 start-[10%] h-[760px] w-[820px] rounded-full" style={{ background: "radial-gradient(closest-side, var(--bloom-3), transparent)" }} />
+        <div className="animate-drift absolute -bottom-20 end-[10%] h-[640px] w-[640px] rounded-full" style={{ background: "radial-gradient(closest-side, var(--bloom-4), transparent)", animationDelay: "-11s", animationDuration: "30s" }} />
       </div>
 
       <aside className="glass sticky top-3 z-20 m-3 hidden h-[calc(100vh-1.5rem)] w-[224px] shrink-0 flex-col rounded-[30px] px-3 py-6 md:flex">

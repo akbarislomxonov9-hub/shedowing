@@ -190,7 +190,7 @@ export function ReelGrid({
             )}
             <span className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-scrim to-transparent" />
             <span className="absolute bottom-2 start-2 text-[11px] font-bold text-on-media">{t("min", { n: reel.bucket })}</span>
-            <span className="absolute end-2 top-2 rounded-full bg-scrim px-2 py-0.5 text-[10px] font-bold text-on-media backdrop-blur">
+            <span className="absolute end-2 top-2 rounded-full bg-scrim px-2 py-0.5 text-[10px] font-bold text-on-media">
               {reel.level === "Beginner" ? t("beginner") : reel.level}
             </span>
           </Link>
@@ -199,7 +199,7 @@ export function ReelGrid({
               type="button"
               onClick={() => onDelete(reel)}
               aria-label={t("deleteReel")}
-              className="press absolute bottom-2 end-2 grid h-8 w-8 place-items-center rounded-full bg-scrim text-on-media backdrop-blur hover:bg-destructive focus-visible:bg-destructive"
+              className="press absolute bottom-2 end-2 grid h-8 w-8 place-items-center rounded-full bg-scrim text-on-media hover:bg-destructive focus-visible:bg-destructive"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth={2} aria-hidden="true">
                 <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />

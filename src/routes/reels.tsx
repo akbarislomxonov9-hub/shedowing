@@ -239,7 +239,7 @@ function ReelSlide({
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-3 text-xs font-bold max-md:absolute max-md:end-3 max-md:top-20 max-md:text-on-media max-md:[&_span.grid]:h-11 max-md:[&_span.grid]:w-11 max-md:[&_span.grid]:bg-media-glass max-md:[&_span.grid]:backdrop-blur-md md:gap-5 md:pb-2">
+      <div className="flex flex-col items-center gap-3 text-xs font-bold max-md:absolute max-md:end-3 max-md:top-20 max-md:text-on-media max-md:[&_span.grid]:h-11 max-md:[&_span.grid]:w-11 max-md:[&_span.grid]:bg-media-glass md:gap-5 md:pb-2">
         <ActionButton label={formatCount(reel.like_count)} name={t("like")} pressed={liked} onClick={() => like(!liked)}>
           <span className={popped ? "animate-pop" : undefined} onAnimationEnd={() => setPopped(false)}>
             <HeartIcon filled={liked} />

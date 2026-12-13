@@ -33,3 +33,4 @@ use the editor.
 - The app has no upload or Create flow; reels are added by the seeding script in `scripts/seed-voa/` (download, word-timed transcription, asset upload), then inserted into `reels`. Why: the owner wants curated real English videos only.
 - Word timings come only from the transcription model named in `scripts/seed-voa/lyrics.server.ts`, requested with `timestamp_granularities`. Why: other models return segments only, which breaks karaoke.
 - Reel video and poster files are Lovable assets referenced by URL in `reels.video_path` / `poster_path`. Why: public storage buckets are blocked in this workspace.
+- Only `glass` panels (and popovers) use `backdrop-filter`; chips, buttons, the menu marker and anything on top of video must not, and the background lights are gradients with no `filter: blur`. Why: stacked blurs over a moving background made phones stutter.
